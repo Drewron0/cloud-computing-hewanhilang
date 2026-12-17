@@ -23,6 +23,21 @@ test('menampilkan halaman utama dengan daftar satwa', function () {
     $response->assertSee('Kucing Persia Putih');
 });
 
+test('menampilkan dialog akun dengan alur masuk, daftar, dan pemulihan sandi', function () {
+    $response = $this->get(route('animals.index'));
+
+    $response->assertOk()
+        ->assertSee('id="auth-dialog"', false)
+        ->assertSee('data-view-panel="signin"', false)
+        ->assertSee('data-view-panel="signup"', false)
+        ->assertSee('data-view-panel="forgot"', false)
+        ->assertSee('data-view-panel="sent"', false)
+        ->assertSee('data-view-panel="reset"', false)
+        ->assertSee('autocomplete="new-password"', false)
+        ->assertSee('type="importmap"', false)
+        ->assertSee('js/satwatrace-live.js?v='.filemtime(public_path('js/satwatrace-live.js')), false);
+});
+
 test('berhasil menyimpan pendaftaran satwa ke database', function () {
     $payload = [
         'type' => 'lost',

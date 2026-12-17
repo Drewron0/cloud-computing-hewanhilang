@@ -146,7 +146,7 @@
     import {
         supabase, initAuth, onSessionChange, requireUser, api, toast, escapeHtml,
         timeAgo, formatReward, statusBadge, bindLiveIndicator,
-    } from '{{ asset('js/satwatrace-live.js') }}?v={{ filemtime(public_path('js/satwatrace-live.js')) }}';
+    } from 'satwatrace-live';
 
     const showUrl = @json(route('supabase.show', ['animal' => '__ID__']));
     const board = document.getElementById('board');

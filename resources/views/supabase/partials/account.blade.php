@@ -1,25 +1,27 @@
-<div class="flex flex-wrap items-center gap-2.5">
-    <span id="live-pill" class="live-pill" title="Halaman ini diperbarui otomatis lewat Supabase Realtime">
+<div class="flex items-center gap-2.5">
+    <span id="live-pill" class="live-pill hidden sm:inline-flex" title="Daftar laporan diperbarui otomatis tanpa memuat ulang halaman">
         <span class="live-dot"></span>
         <span id="live-label">Menyambung…</span>
     </span>
 
-    <div id="account-signed-out">
-        <button type="button" data-open-auth class="secondary-btn !min-h-[34px] !py-1.5 !px-3.5 !text-xs">
-            Masuk
-        </button>
-        <button type="button" data-open-signup class="primary-btn !min-h-[34px] !py-1.5 !px-3.5 !text-xs">Daftar</button>
+    <div id="account-signed-out" class="flex items-center gap-1.5">
+        <button type="button" data-auth-view="signin" class="account-signin">Masuk</button>
+        <button type="button" data-auth-view="signup" class="primary-btn !min-h-[36px] !py-2 !px-4 !text-xs">Daftar</button>
     </div>
 
-    <details id="account-signed-in" class="relative hidden text-sm">
-        <summary class="secondary-btn !min-h-[34px] cursor-pointer gap-2 !py-1.5 !text-xs">Akun <span aria-hidden="true">&#9662;</span></summary>
-        <div class="panel absolute right-0 z-50 mt-2 w-64 max-w-[90vw] overflow-hidden shadow-lg">
-            <div class="border-b border-satwa-line px-4 py-3">
-                <strong id="account-name" class="block text-satwa-forest"></strong>
-                <span id="account-email" class="block break-all text-xs text-satwa-muted"></span>
+    <details id="account-signed-in" class="account-menu hidden">
+        <summary aria-label="Menu akun">
+            <span id="account-initials" class="account-avatar" aria-hidden="true"></span>
+            <span id="account-short-name" class="hidden max-w-[120px] truncate text-xs font-semibold text-satwa-forest lg:inline"></span>
+            <svg class="h-3.5 w-3.5 text-satwa-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+        <div class="account-menu-panel">
+            <div class="account-menu-identity">
+                <strong id="account-name"></strong>
+                <span id="account-email"></span>
             </div>
-            <button id="account-password" type="button" class="block w-full px-4 py-3 text-left hover:bg-satwa-sand">Atur sandi</button>
-            <button id="account-signout" type="button" class="block w-full px-4 py-3 text-left text-rose-700 hover:bg-satwa-sand">Keluar</button>
+            <button id="account-password" type="button">Ganti sandi</button>
+            <button id="account-signout" type="button" class="is-danger">Keluar</button>
         </div>
     </details>
 </div>
