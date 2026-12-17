@@ -138,7 +138,7 @@
                 </div>
             </div>
 
-            {{-- New password (recovery link or account menu) --}}
+            {{-- New password, opened by the recovery link from "Lupa sandi" --}}
             <form id="auth-view-reset" class="auth-view" data-view-panel="reset" novalidate>
                 <h2 class="auth-heading">Buat sandi baru</h2>
                 <p class="auth-lede">Gunakan sandi yang belum pernah kamu pakai di situs lain.</p>

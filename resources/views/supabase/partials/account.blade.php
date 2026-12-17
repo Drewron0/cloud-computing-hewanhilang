@@ -20,7 +20,6 @@
                 <strong id="account-name"></strong>
                 <span id="account-email"></span>
             </div>
-            <button id="account-password" type="button">Ganti sandi</button>
             <button id="account-signout" type="button" class="is-danger">Keluar</button>
         </div>
     </details>

@@ -537,10 +537,6 @@ function bindAccountMenu() {
         menu.querySelector('summary').focus();
     });
 
-    document.getElementById('account-password')?.addEventListener('click', () => {
-        menu.open = false;
-        openAuthDialog('reset');
-    });
     document.getElementById('account-signout')?.addEventListener('click', async () => {
         menu.open = false;
         await supabase.auth.signOut();
