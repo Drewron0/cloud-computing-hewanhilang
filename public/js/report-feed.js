@@ -37,8 +37,8 @@ form.addEventListener('submit', async event => {
     let navigating = false;
     submit.disabled = true;
     submit.setAttribute('aria-busy', 'true');
-    submit.textContent = 'Mengirim laporan…';
-    progress.textContent = 'Memeriksa sesi pelapor…';
+    submit.textContent = 'Mengirim laporan...';
+    progress.textContent = 'Memeriksa sesi pelapor...';
     notice.textContent = '';
     try {
         const { data: { session } } = await supabase.auth.getSession();
@@ -58,7 +58,7 @@ form.addEventListener('submit', async event => {
             return;
         }
         navigating = true;
-        progress.textContent = 'Laporan tersimpan. Membuka Jelajah Satwa…';
+        progress.textContent = 'Laporan tersimpan. Membuka Jelajah Satwa...';
         form.reset();
         window.location.assign('/');
     } catch {
