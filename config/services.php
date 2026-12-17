@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'supabase' => [
+        'url' => env('SUPABASE_URL') ?: 'https://klxmuwkumbnvnkmofvti.supabase.co',
+        'key' => env('SUPABASE_KEY') ?: 'sb_publishable_PqsCwyI_vHAyx_R8OUfnVQ_rv73Evld',
+    ],
+
 ];

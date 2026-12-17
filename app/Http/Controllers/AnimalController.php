@@ -5,7 +5,10 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreAnimalRequest;
 use App\Mail\AnimalReportMail;
 use App\Models\Animal;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -17,18 +20,24 @@ class AnimalController extends Controller
      */
     public function index(): View
     {
-        $animals = Animal::latest()->get();
+        $animals = Animal::latest()->orderByDesc('id')->get();
 
         return view('animals.index', [
             'animals' => $animals,
         ]);
     }
 
+    public function cards(): View
+    {
+        return view('animals.partials.cards', ['animals' => Animal::latest()->orderByDesc('id')->get()]);
+    }
+
     /**
      * Store a newly created animal registration in storage.
      */
-    public function store(StoreAnimalRequest $request): RedirectResponse
+    public function store(StoreAnimalRequest $request): RedirectResponse|JsonResponse
     {
+        abort_unless($request->bearerToken(), 401, 'Masuk untuk mengirim laporan.');
         $validated = $request->validated();
 
         if ($request->hasFile('photo')) {
@@ -53,12 +62,40 @@ class AnimalController extends Controller
         $validated['map_x'] = random_int(20, 80);
         $validated['map_y'] = random_int(20, 80);
 
-        $animal = Animal::create($validated);
+        $animal = DB::transaction(function () use ($request, $validated): Animal {
+            $animal = Animal::create($validated);
+            $response = Http::withToken($request->bearerToken())
+                ->withHeaders(['apikey' => config('services.supabase.key')])
+                ->connectTimeout(4)->timeout(12)
+                ->post(rtrim(config('services.supabase.url'), '/').'/rest/v1/animals', [
+                    ...$animal->only(['title', 'species', 'city', 'address_detail', 'contact_phone', 'description', 'reward_or_fee']),
+                    'reporter_name' => $animal->reporter_name ?: 'Pelapor',
+                    'status' => 'lost',
+                ]);
+            abort_if($response->unauthorized() || $response->forbidden(), 403, 'Masuk kembali untuk mengirim laporan.');
+            abort_unless($response->successful(), 503, 'Laporan belum dapat diterbitkan. Coba lagi.');
 
-        Mail::to($animal->email)->send(new AnimalReportMail($animal));
+            return $animal;
+        });
 
-        return redirect()
-            ->route('animals.index')
-            ->with('success', 'Laporan berhasil dikirim. Satwa Anda kini tercatat di papan pencarian warga.');
+        $message = 'Laporan berhasil tersimpan dan sudah terbit di Jelajah Satwa.';
+        $receiptSent = false;
+        try {
+            $receiptSent = Mail::to($animal->email)->send(new AnimalReportMail($animal)) !== null;
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
+
+        if (! $receiptSent) {
+            $message .= ' Email tanda terima gagal dikirim. Anda tidak perlu mengirim laporan lagi.';
+        }
+
+        $request->session()->flash('success', $message);
+
+        if ($request->expectsJson()) {
+            return response()->json(['id' => $animal->id, 'receipt_sent' => $receiptSent], 201);
+        }
+
+        return redirect()->route('animals.index');
     }
 }

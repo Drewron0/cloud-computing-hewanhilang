@@ -2,7 +2,15 @@
 
 use App\Models\Animal;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+
+beforeEach(function () {
+    config(['services.supabase.url' => 'https://example.supabase.co', 'services.supabase.key' => 'public']);
+    Http::fake(['https://example.supabase.co/rest/v1/animals' => Http::response([], 201)]);
+    $this->withToken('test-session');
+});
 
 test('menampilkan halaman utama dengan daftar satwa', function () {
     Animal::factory()->create([
@@ -32,6 +40,11 @@ test('berhasil menyimpan pendaftaran satwa ke database', function () {
 
     $response->assertRedirect(route('animals.index'));
     $response->assertSessionHas('success');
+    Http::assertSent(fn ($request): bool => $request->url() === 'https://example.supabase.co/rest/v1/animals'
+        && $request->hasHeader('Authorization', 'Bearer test-session')
+        && $request['title'] === 'Milo Kucing Oren'
+        && $request['status'] === 'lost');
+    $this->get(route('animals.cards'))->assertOk()->assertSee('Milo Kucing Oren');
 
     $this->assertDatabaseHas('animals', [
         'title' => 'Milo Kucing Oren',
@@ -138,4 +151,20 @@ test('foto tidak hilang ketika validasi form mengalami error', function () {
     $tempPath = session('temp_photo_path');
     expect($tempPath)->not->toBeNull();
     Storage::disk('public')->assertExists($tempPath);
+});
+
+test('laporan tetap terbit dan pesan sukses menjelaskan kegagalan tanda terima', function () {
+    Mail::shouldReceive('to->send')->once()->andThrow(new RuntimeException('SMTP unavailable'));
+
+    $response = $this->postJson(route('animals.store'), [
+        'title' => 'Simulasi SMTP', 'species' => 'kucing', 'city' => 'Surabaya',
+        'district' => 'Gubeng', 'contact_phone' => '0000000000',
+        'email' => 'pelapor@example.com', 'description' => 'Laporan uji pengiriman tanda terima.',
+    ]);
+
+    $response->assertCreated()->assertJsonPath('receipt_sent', false);
+    $this->assertDatabaseCount('animals', 1);
+    Http::assertSentCount(1);
+    $this->get(route('animals.index'))->assertSee('Laporan berhasil tersimpan')
+        ->assertSee('Email tanda terima gagal dikirim')->assertSee('Anda tidak perlu mengirim laporan lagi');
 });
