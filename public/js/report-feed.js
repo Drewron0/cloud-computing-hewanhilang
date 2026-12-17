@@ -29,17 +29,16 @@ function refreshReports(delay = 0) {
     }, delay);
 }
 
-await initAuth();
-supabase.channel('jelajah-satwa')
-    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'animals' }, () => refreshReports(450))
-    .subscribe(status => {
-        if (status === 'SUBSCRIBED') refreshReports();
-    });
-
 form.addEventListener('submit', async event => {
     event.preventDefault();
     if (submit.disabled) return;
+    const initialLabel = submit.textContent;
+    const progress = document.getElementById('report-progress');
+    let navigating = false;
     submit.disabled = true;
+    submit.setAttribute('aria-busy', 'true');
+    submit.textContent = 'Mengirim laporan…';
+    progress.textContent = 'Memeriksa sesi pelapor…';
     notice.textContent = '';
     try {
         const { data: { session } } = await supabase.auth.getSession();
@@ -47,6 +46,7 @@ form.addEventListener('submit', async event => {
             openAuthModal('Masuk untuk menerbitkan laporan ini di Jelajah Satwa.');
             return;
         }
+        progress.textContent = 'Mengirim data laporan. Tunggu sampai konfirmasi muncul.';
         const response = await fetch(form.action, {
             method: 'POST',
             headers: { Accept: 'application/json', Authorization: 'Bearer ' + session.access_token },
@@ -57,11 +57,25 @@ form.addEventListener('submit', async event => {
             notice.textContent = Object.values(error.errors || {}).flat().join(' ') || error.message || 'Laporan belum terkirim.';
             return;
         }
+        navigating = true;
+        progress.textContent = 'Laporan tersimpan. Membuka Jelajah Satwa…';
         form.reset();
         window.location.assign('/');
     } catch {
         notice.textContent = 'Koneksi terputus. Periksa Jelajah Satwa sebelum mencoba lagi.';
     } finally {
-        submit.disabled = false;
+        if (!navigating) {
+            submit.disabled = false;
+            submit.removeAttribute('aria-busy');
+            submit.textContent = initialLabel;
+            progress.textContent = '';
+        }
     }
 });
+
+await initAuth();
+supabase.channel('jelajah-satwa')
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'animals' }, () => refreshReports(450))
+    .subscribe(status => {
+        if (status === 'SUBSCRIBED') refreshReports();
+    });

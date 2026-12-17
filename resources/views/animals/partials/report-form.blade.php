@@ -194,7 +194,7 @@
                     </label>
                     @error('photo') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
 
-                    <!-- Submit Button with Active Loading State -->
+                    <p id="report-progress" role="status" aria-live="polite" class="text-sm text-satwa-forest"></p>
                     <button id="report-submit-btn" type="submit" class="primary-btn w-full py-3 text-sm">
                         Kirim Laporan Peliharaan Hilang
                     </button>
