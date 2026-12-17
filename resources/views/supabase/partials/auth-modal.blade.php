@@ -24,10 +24,11 @@
                 <input id="auth-password" type="password" required minlength="6" autocomplete="current-password" placeholder="Minimal 6 karakter" class="field">
             </div>
 
-            <p id="auth-message" class="hidden"></p>
+            <p id="auth-message" role="status" class="hidden"></p>
 
             <div class="flex flex-col gap-2 pt-1">
                 <button type="submit" class="primary-btn w-full">Masuk</button>
+                <button id="forgot-password" type="button" class="text-sm text-satwa-olive underline">Lupa sandi?</button>
                 <button data-open-signup type="button" class="secondary-btn w-full">Belum punya akun? Daftar</button>
                 <button id="auth-resend" type="button" class="hidden text-xs font-semibold text-satwa-olive underline underline-offset-2">
                     Kirim ulang email konfirmasi
@@ -44,6 +45,7 @@
         <label class="field-label">Buat sandi<input name="password" required minlength="6" type="password" autocomplete="new-password" class="field"></label>
         <p id="signup-message" role="status" class="text-sm"></p>
         <button class="primary-btn">Daftar</button>
+        <button id="signup-to-login" type="button" class="secondary-btn">Sudah punya akun? Masuk</button>
         <button type="button" data-cancel-dialog class="secondary-btn">Tutup</button>
     </form>
 </dialog>

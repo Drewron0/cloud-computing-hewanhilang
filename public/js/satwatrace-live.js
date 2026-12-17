@@ -233,22 +233,44 @@ export async function initAuth() {
                 email, password: form.elements.password.value,
                 options: { emailRedirectTo: redirectUrl() },
             });
-            if (error) throw error;
+            if (error && !['user_already_exists', 'email_exists'].includes(error.code)) throw error;
             form.reset();
-            if (data.session) {
+            if (data?.session) {
                 signupDialog.close();
             } else {
                 signupDialog.close();
                 openAuthModal();
                 document.getElementById('auth-email').value = email;
-                showAuthMessage('Cek kotak masuk dan spam untuk tautan konfirmasi ' + email + '.');
-                document.getElementById('auth-resend').classList.remove('hidden');
+                showAuthMessage('Sudah punya akun? Masuk dengan sandi yang sudah dibuat, atau pilih Lupa sandi. Untuk akun baru, periksa kotak masuk dan spam untuk tautan konfirmasi.');
             }
             message.textContent = '';
         } catch (error) {
             message.textContent = error.message;
         } finally {
             submit.disabled = false;
+        }
+    });
+
+    document.getElementById('signup-to-login').addEventListener('click', () => {
+        const email = document.getElementById('signup-form').elements.email.value.trim();
+        signupDialog.close();
+        openAuthModal();
+        document.getElementById('auth-email').value = email;
+    });
+
+    document.getElementById('forgot-password').addEventListener('click', async event => {
+        const button = event.currentTarget;
+        const input = document.getElementById('auth-email');
+        if (!input.reportValidity()) return;
+        button.disabled = true;
+        try {
+            const { error } = await supabase.auth.resetPasswordForEmail(input.value.trim(), { redirectTo: redirectUrl() });
+            if (error) throw error;
+            showAuthMessage('Jika email ini terdaftar, cek kotak masuk dan spam untuk tautan atur ulang sandi.');
+        } catch (error) {
+            showAuthMessage(error.status === 429 ? 'Terlalu banyak permintaan. Tunggu sebentar sebelum mencoba lagi.' : 'Permintaan pemulihan gagal. Coba lagi nanti.', true);
+        } finally {
+            button.disabled = false;
         }
     });
 
@@ -293,7 +315,7 @@ export async function initAuth() {
         });
 
         showAuthMessage(
-            error ? `Gagal mengirim ulang: ${error.message}` : `Link konfirmasi dikirim ulang ke ${email}.`,
+            error ? `Gagal mengirim ulang: ${error.message}` : `Jika akun ini masih menunggu konfirmasi, cek kotak masuk dan spam.`,
             Boolean(error),
         );
     });
@@ -305,6 +327,10 @@ export async function initAuth() {
 
     supabase.auth.onAuthStateChange((event, session) => {
         setSession(session);
+        if (event === 'PASSWORD_RECOVERY') {
+            closeAuthModal();
+            if (!passwordDialog.open) passwordDialog.showModal();
+        }
         if (event === 'SIGNED_IN' && window.location.hash.includes('access_token')) {
             history.replaceState(null, '', redirectUrl());
             toast('Email terkonfirmasi. Selamat datang di SatwaTrace!', 'good', 5000);

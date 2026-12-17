@@ -1,4 +1,4 @@
-import { bindLiveIndicator, initAuth, openAuthModal, supabase } from './satwatrace-live.js?v=account-menu';
+import { bindLiveIndicator, initAuth, openAuthModal, supabase } from './satwatrace-live.js?v=auth-recovery';
 
 const form = document.getElementById('report-animal-form');
 const submit = document.getElementById('report-submit-btn');
