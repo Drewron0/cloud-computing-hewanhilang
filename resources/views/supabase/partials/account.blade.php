@@ -1,9 +1,4 @@
 <div class="flex items-center gap-2.5">
-    <span id="live-pill" class="live-pill hidden sm:inline-flex" title="Daftar laporan diperbarui otomatis tanpa memuat ulang halaman">
-        <span class="live-dot"></span>
-        <span id="live-label">Menyambung…</span>
-    </span>
-
     <div id="account-signed-out" class="flex items-center gap-1.5">
         <button type="button" data-auth-view="signin" class="account-signin">Masuk</button>
         <button type="button" data-auth-view="signup" class="primary-btn !min-h-[36px] !py-2 !px-4 !text-xs">Daftar</button>

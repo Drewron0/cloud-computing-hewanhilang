@@ -1,4 +1,4 @@
-import { bindLiveIndicator, initAuth, openAuthModal, supabase } from 'satwatrace-live';
+import { initAuth, openAuthModal, supabase } from 'satwatrace-live';
 
 const form = document.getElementById('report-animal-form');
 const submit = document.getElementById('report-submit-btn');
@@ -33,7 +33,6 @@ await initAuth();
 supabase.channel('jelajah-satwa')
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'animals' }, () => refreshReports(450))
     .subscribe(status => {
-        bindLiveIndicator(status);
         if (status === 'SUBSCRIBED') refreshReports();
     });
 

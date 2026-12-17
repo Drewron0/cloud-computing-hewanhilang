@@ -391,7 +391,6 @@ function bindDialog() {
 
         if (!error) {
             closeAuthModal();
-            toast('Kamu sudah masuk. Sekarang kamu bisa membuat laporan.', 'good', 4000);
             return;
         }
 
@@ -454,7 +453,6 @@ function bindDialog() {
         form.reset();
         if (data.session) {
             closeAuthModal();
-            toast(`Selamat datang, ${escapeHtml(fullName.split(' ')[0])}! Akunmu sudah aktif.`, 'good', 5000);
             return;
         }
         showSent(email, 'signup');
@@ -520,7 +518,6 @@ function bindDialog() {
         }
         form.reset();
         closeAuthModal();
-        toast('Sandi baru tersimpan.', 'good', 4000);
     });
 }
 
@@ -540,7 +537,6 @@ function bindAccountMenu() {
     document.getElementById('account-signout')?.addEventListener('click', async () => {
         menu.open = false;
         await supabase.auth.signOut();
-        toast('Kamu sudah keluar.', 'info', 3000);
     });
 }
 
@@ -555,7 +551,6 @@ export async function initAuth() {
         }
         if (event === 'SIGNED_IN' && window.location.hash.includes('access_token')) {
             history.replaceState(null, '', redirectUrl());
-            toast(`Email terkonfirmasi. Selamat datang, ${escapeHtml(displayName(session?.user).split(' ')[0])}!`, 'good', 5000);
         }
     });
 

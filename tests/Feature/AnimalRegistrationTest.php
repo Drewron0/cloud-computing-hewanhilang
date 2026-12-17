@@ -35,6 +35,7 @@ test('menampilkan dialog akun dengan alur masuk, daftar, dan pemulihan sandi', f
         ->assertSee('data-view-panel="reset"', false)
         ->assertSee('autocomplete="new-password"', false)
         ->assertDontSee('id="account-password"', false)
+        ->assertDontSee('id="live-pill"', false)
         ->assertSee('type="importmap"', false)
         ->assertSee('js/satwatrace-live.js?v='.filemtime(public_path('js/satwatrace-live.js')), false);
 });
