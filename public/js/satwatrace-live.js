@@ -156,8 +156,11 @@ function renderAccount(session) {
 
     signedOut.classList.toggle('hidden', Boolean(session));
     signedIn.classList.toggle('hidden', !session);
-    signedIn.classList.toggle('flex', Boolean(session));
-    if (session) document.getElementById('account-email').textContent = session.user.email;
+    if (!session) signedIn.open = false;
+    document.getElementById('account-email').textContent = session?.user.email || '';
+    const metadata = session?.user.user_metadata;
+    document.getElementById('account-name').textContent = metadata?.full_name || metadata?.name || '';
+
 }
 
 function redirectUrl() {
@@ -249,8 +252,21 @@ export async function initAuth() {
         }
     });
 
+    const accountMenu = document.getElementById('account-signed-in');
+    document.addEventListener('click', event => {
+        if (!accountMenu.contains(event.target)) accountMenu.open = false;
+    });
+    accountMenu.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        accountMenu.open = false;
+        accountMenu.querySelector('summary').focus();
+    });
+
     const passwordDialog = document.getElementById('password-modal');
-    document.getElementById('account-password').addEventListener('click', () => passwordDialog.showModal());
+    document.getElementById('account-password').addEventListener('click', () => {
+        accountMenu.open = false;
+        passwordDialog.showModal();
+    });
     document.getElementById('password-form').addEventListener('submit', async event => {
         event.preventDefault();
         const form = event.currentTarget;

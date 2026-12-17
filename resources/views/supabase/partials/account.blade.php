@@ -11,12 +11,15 @@
         <button type="button" data-open-signup class="primary-btn !min-h-[34px] !py-1.5 !px-3.5 !text-xs">Daftar</button>
     </div>
 
-    <div id="account-signed-in" class="hidden items-center gap-2 text-xs">
-        <span class="hidden sm:inline text-satwa-muted">Masuk sebagai</span>
-        <strong id="account-email" class="max-w-[180px] truncate text-satwa-forest"></strong>
-        <button id="account-password" type="button" class="secondary-btn">Atur sandi</button>
-        <button id="account-signout" type="button" class="secondary-btn !min-h-[34px] !py-1.5 !px-3 !text-xs">
-            Keluar
-        </button>
-    </div>
+    <details id="account-signed-in" class="relative hidden text-sm">
+        <summary class="secondary-btn !min-h-[34px] cursor-pointer gap-2 !py-1.5 !text-xs">Akun <span aria-hidden="true">&#9662;</span></summary>
+        <div class="panel absolute right-0 z-50 mt-2 w-64 max-w-[90vw] overflow-hidden shadow-lg">
+            <div class="border-b border-satwa-line px-4 py-3">
+                <strong id="account-name" class="block text-satwa-forest"></strong>
+                <span id="account-email" class="block break-all text-xs text-satwa-muted"></span>
+            </div>
+            <button id="account-password" type="button" class="block w-full px-4 py-3 text-left hover:bg-satwa-sand">Atur sandi</button>
+            <button id="account-signout" type="button" class="block w-full px-4 py-3 text-left text-rose-700 hover:bg-satwa-sand">Keluar</button>
+        </div>
+    </details>
 </div>
