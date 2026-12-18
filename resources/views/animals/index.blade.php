@@ -11,7 +11,9 @@
                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" stroke-linecap="round" stroke-linejoin="round"/>
                 <polyline points="22 4 12 14.01 9 11.01" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            <p class="text-xs sm:text-sm font-normal text-emerald-900">{{ session('success') }}</p>
+            <p class="text-xs sm:text-sm font-normal text-emerald-900">{{ session('success') }}
+                <span id="receipt-status" data-url="{{ route('animals.receipt-status') }}" role="status" class="block mt-1">Email tanda terima sedang diproses.</span>
+            </p>
         </div>
         <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-950 font-medium" aria-label="Tutup notifikasi">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

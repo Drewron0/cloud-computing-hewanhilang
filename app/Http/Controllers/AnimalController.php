@@ -3,13 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreAnimalRequest;
-use App\Mail\AnimalReportMail;
+use App\Jobs\SendAnimalReportReceipt;
 use App\Models\Animal;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -64,6 +64,8 @@ class AnimalController extends Controller
 
         $animal = DB::transaction(function () use ($request, $validated): Animal {
             $animal = Animal::create($validated);
+            $animal->forceFill(['receipt_status' => 'pending'])->save();
+            SendAnimalReportReceipt::dispatch($animal->id);
             $response = Http::withToken($request->bearerToken())
                 ->withHeaders(['apikey' => config('services.supabase.key')])
                 ->connectTimeout(4)->timeout(12)
@@ -78,24 +80,20 @@ class AnimalController extends Controller
             return $animal;
         });
 
-        $message = 'Laporan berhasil tersimpan dan sudah terbit di Jelajah Satwa.';
-        $receiptSent = false;
-        try {
-            $receiptSent = Mail::to($animal->email)->send(new AnimalReportMail($animal)) !== null;
-        } catch (\Throwable $exception) {
-            report($exception);
-        }
-
-        if (! $receiptSent) {
-            $message .= ' Email tanda terima gagal dikirim. Anda tidak perlu mengirim laporan lagi.';
-        }
-
-        $request->session()->flash('success', $message);
+        $request->session()->put('last_report_id', $animal->id);
+        $request->session()->flash('success', 'Laporan berhasil tersimpan dan sudah terbit di Jelajah Satwa.');
 
         if ($request->expectsJson()) {
-            return response()->json(['id' => $animal->id, 'receipt_sent' => $receiptSent], 201);
+            return response()->json(['id' => $animal->id, 'receipt_status' => 'pending'], 201);
         }
 
         return redirect()->route('animals.index');
+    }
+
+    public function receiptStatus(Request $request): JsonResponse
+    {
+        $status = Animal::whereKey($request->session()->get('last_report_id'))->value('receipt_status');
+
+        return response()->json(['status' => $status])->header('Cache-Control', 'no-store');
     }
 }

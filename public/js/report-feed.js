@@ -8,6 +8,27 @@ notice.setAttribute('role', 'alert');
 notice.className = 'text-sm text-rose-800';
 submit.before(notice);
 
+const receipt = document.getElementById('receipt-status');
+async function updateReceiptStatus() {
+    if (!receipt?.isConnected) return;
+    try {
+        const response = await fetch(receipt.dataset.url, { cache: 'no-store' });
+        if (response.ok) {
+            const {status} = await response.json();
+            if (status === 'sent' || status === 'failed') {
+                receipt.textContent = status === 'sent' ? 'Email tanda terima sudah dikirim.'
+                    : 'Email tanda terima gagal dikirim. Anda tidak perlu mengirim laporan lagi.';
+                return;
+            }
+            if (!status) return;
+        }
+    } catch {
+        // A temporary network issue does not affect the saved report.
+    }
+    setTimeout(updateReceiptStatus, 5000);
+}
+updateReceiptStatus();
+
 let refreshTimer;
 let generation = 0;
 function refreshReports(delay = 0) {

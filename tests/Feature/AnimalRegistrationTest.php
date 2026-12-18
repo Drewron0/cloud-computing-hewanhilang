@@ -171,7 +171,6 @@ test('foto tidak hilang ketika validasi form mengalami error', function () {
 });
 
 test('laporan tetap terbit dan pesan sukses menjelaskan kegagalan tanda terima', function () {
-    Mail::shouldReceive('to->send')->once()->andThrow(new RuntimeException('SMTP unavailable'));
 
     $response = $this->postJson(route('animals.store'), [
         'title' => 'Simulasi SMTP', 'species' => 'kucing', 'city' => 'Surabaya',
@@ -179,9 +178,14 @@ test('laporan tetap terbit dan pesan sukses menjelaskan kegagalan tanda terima',
         'email' => 'pelapor@example.com', 'description' => 'Laporan uji pengiriman tanda terima.',
     ]);
 
-    $response->assertCreated()->assertJsonPath('receipt_sent', false);
+    $response->assertCreated()->assertJsonPath('receipt_status', 'pending');
     $this->assertDatabaseCount('animals', 1);
     Http::assertSentCount(1);
     $this->get(route('animals.index'))->assertSee('Laporan berhasil tersimpan')
-        ->assertSee('Email tanda terima gagal dikirim')->assertSee('Anda tidak perlu mengirim laporan lagi');
+        ->assertSee('Email tanda terima sedang diproses');
+    $this->assertDatabaseCount('jobs', 1);
+    Mail::shouldReceive('to->send')->once()->andThrow(new RuntimeException('SMTP unavailable'));
+    $this->artisan('queue:work database --queue=report-receipts --once --tries=1')->run();
+    $this->getJson(route('animals.receipt-status'))->assertJsonPath('status', 'failed');
+    $this->assertDatabaseCount('failed_jobs', 1);
 });

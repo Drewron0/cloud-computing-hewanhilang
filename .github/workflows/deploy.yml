@@ -134,7 +134,8 @@ jobs:
         password: ${{ secrets.SSH_PASSWORD }}
         port: 22
         script: |
-          cd ${{ secrets.ROOT_DIRECTORY }}
+          set -e
+          cd "${{ secrets.ROOT_DIRECTORY }}"
           git pull origin main
           rm -rf vendor
           tar -xzf vendor.tar.gz
@@ -142,3 +143,16 @@ jobs:
           rm -f bootstrap/cache/*.php
           php artisan migrate --force
           php artisan config:cache
+          # Process receipts separately from web requests, even after a server restart.
+          php_cli=$(command -v php)
+          worker="* * * * * cd '$PWD' && '$php_cli' artisan queue:work database --queue=report-receipts --stop-when-empty --sleep=0 --tries=1 --timeout=45 --max-time=50 --quiet >> storage/logs/receipt-worker.log 2>&1"
+          schedule=$(mktemp)
+          trap 'rm -f "$schedule" "$schedule.err"' EXIT
+          if ! LC_ALL=C crontab -l > "$schedule" 2> "$schedule.err"; then
+            grep -qi 'no crontab for' "$schedule.err" || { cat "$schedule.err" >&2; exit 1; }
+          fi
+          if ! grep -Fxq "$worker" "$schedule"; then
+            printf '\n%s\n' "$worker" >> "$schedule"
+            crontab "$schedule"
+          fi
+          crontab -l | grep -Fxq "$worker"
